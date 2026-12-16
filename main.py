@@ -31,18 +31,23 @@ def solve(data):
         seg = nums[p:end]
         p = end
         # Packed edge: target in the high bits, weight (< 2**20) low.
+        adj_local = adj
         for u, v, w in zip(seg[0::3], seg[1::3], seg[2::3]):
             if u != v:
-                adj[u].append((v << 20) | w)
+                adj_local[u].append((v << 20) | w)
         dist = [INF] * n
         # Packed heap entry: distance in the high bits, node (< 8192) low,
         # so plain integer comparison orders by distance first.
-        heap = []
-        for h in hubs:
-            if dist[h]:
-                dist[h] = 0
-                heap.append(h)
-        heapify(heap)
+        if s == 1:
+            dist[hubs[0]] = 0
+            heap = [hubs[0]]
+        else:
+            heap = []
+            for h in hubs:
+                if dist[h]:
+                    dist[h] = 0
+                    heap.append(h)
+            heapify(heap)
         pop = heappop
         push = heappush
         count = 0
